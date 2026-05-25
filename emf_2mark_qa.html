@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EMF – 2 Mark Q&A Bank</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #161a22;
+    --card: #1c2030;
+    --border: #2a2f3f;
+    --accent: #5b8eff;
+    --accent2: #38e8c0;
+    --accent3: #ff7b54;
+    --text: #e8ecf4;
+    --muted: #7a8299;
+    --ans-bg: #111827;
+    --tag-bg: #1e2a45;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'IBM Plex Sans', sans-serif; font-size: 14px; line-height: 1.6; }
+
+  header { padding: 2.5rem 2rem 1.5rem; border-bottom: 1px solid var(--border); }
+  .header-top { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+  h1 { font-family: 'IBM Plex Mono', monospace; font-size: 22px; font-weight: 500; color: var(--text); letter-spacing: -0.5px; }
+  h1 span { color: var(--accent); }
+  .subtitle { font-size: 12px; color: var(--muted); margin-top: 4px; font-family: 'IBM Plex Mono', monospace; }
+  .stats { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 1.25rem; }
+  .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 8px 16px; text-align: center; }
+  .stat-n { font-family: 'IBM Plex Mono', monospace; font-size: 20px; font-weight: 500; color: var(--accent); }
+  .stat-l { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+  .toolbar { padding: 1rem 2rem; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--border); }
+  .search-wrap { position: relative; flex: 1; min-width: 200px; }
+  .search-wrap input { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 7px 12px 7px 34px; color: var(--text); font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; outline: none; }
+  .search-wrap input:focus { border-color: var(--accent); }
+  .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 15px; pointer-events: none; }
+  .filter-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fbtn { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; color: var(--muted); font-size: 12px; font-family: 'IBM Plex Mono', monospace; padding: 5px 10px; cursor: pointer; transition: all 0.15s; }
+  .fbtn:hover, .fbtn.active { background: var(--tag-bg); border-color: var(--accent); color: var(--accent); }
+  .expand-all { background: transparent; border: 1px solid var(--border); border-radius: 4px; color: var(--muted); font-size: 12px; padding: 5px 12px; cursor: pointer; font-family: 'IBM Plex Sans', sans-serif; }
+  .expand-all:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  main { padding: 1.5rem 2rem 3rem; max-width: 960px; margin: 0 auto; }
+
+  .unit-block { margin-bottom: 1.25rem; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .unit-hdr { display: flex; align-items: center; justify-content: space-between; padding: 0.8rem 1.25rem; background: var(--surface); cursor: pointer; user-select: none; }
+  .unit-hdr:hover { background: #1a1f2e; }
+  .unit-label { display: flex; align-items: center; gap: 10px; }
+  .unit-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 3px; }
+  .unit-name { font-size: 14px; font-weight: 500; color: var(--text); }
+  .unit-meta { display: flex; align-items: center; gap: 10px; }
+  .q-count { font-size: 12px; color: var(--muted); font-family: 'IBM Plex Mono', monospace; }
+  .chev { color: var(--muted); font-size: 13px; transition: transform 0.2s; display: inline-block; }
+  .chev.open { transform: rotate(180deg); }
+
+  .q-list { display: none; }
+  .q-list.open { display: block; }
+
+  .q-item { border-top: 1px solid var(--border); }
+  .q-head { display: flex; align-items: flex-start; gap: 10px; padding: 0.75rem 1.25rem; cursor: pointer; }
+  .q-head:hover { background: rgba(91,142,255,0.03); }
+  .q-num { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--muted); min-width: 30px; padding-top: 1px; }
+  .q-text { font-size: 13.5px; color: var(--text); line-height: 1.55; flex: 1; }
+  .ans-toggle { font-size: 11px; color: var(--accent); font-family: 'IBM Plex Mono', monospace; white-space: nowrap; padding-top: 2px; }
+
+  .answer { display: none; padding: 0.75rem 1.25rem 0.75rem 3.5rem; background: var(--ans-bg); border-top: 1px solid var(--border); }
+  .answer.open { display: block; }
+  .ans-label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--accent2); letter-spacing: 1px; margin-bottom: 6px; }
+  .ans-text { font-size: 13px; color: #c8d0e0; line-height: 1.65; }
+  .ans-text code { font-family: 'IBM Plex Mono', monospace; background: #0e1520; padding: 1px 5px; border-radius: 3px; font-size: 12px; color: var(--accent2); }
+  .ans-text .formula { display: block; font-family: 'IBM Plex Mono', monospace; background: #0e1520; padding: 6px 10px; border-radius: 4px; margin: 6px 0; font-size: 12px; color: #ffd970; border-left: 2px solid var(--accent); }
+
+  .no-res { padding: 3rem; text-align: center; color: var(--muted); font-family: 'IBM Plex Mono', monospace; font-size: 13px; display: none; }
+  mark { background: rgba(255,210,80,0.25); color: #ffd970; border-radius: 2px; padding: 0 2px; }
+
+  .u1 { background: #1e3a5f; color: #7eb8ff; }
+  .u2 { background: #1a3d2f; color: #5dd4a8; }
+  .u3 { background: #3b2a1a; color: #ffad6b; }
+  .u4 { background: #2e1a3b; color: #c57bff; }
+  .u5 { background: #3a1f1f; color: #ff8a80; }
+
+  @media (max-width: 600px) {
+    header, .toolbar, main { padding-left: 1rem; padding-right: 1rem; }
+    .answer { padding-left: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div>
+      <h1>EC3451 — <span>Electromagnetic Fields</span></h1>
+      <div class="subtitle">// 2-mark question &amp; answer bank · all 5 units</div>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="stat-n">75</div><div class="stat-l">Total Q&amp;As</div></div>
+    <div class="stat"><div class="stat-n">5</div><div class="stat-l">Units</div></div>
+    <div class="stat"><div class="stat-n">15</div><div class="stat-l">Per Unit</div></div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="search-wrap">
+    <span class="search-icon">⌕</span>
+    <input type="text" id="search" placeholder="Search questions or answers..." oninput="applyFilters()"/>
+  </div>
+  <div class="filter-btns">
+    <button class="fbtn active" data-unit="all" onclick="setUnit('all',this)">All</button>
+    <button class="fbtn" data-unit="1" onclick="setUnit('1',this)">Unit I</button>
+    <button class="fbtn" data-unit="2" onclick="setUnit('2',this)">Unit II</button>
+    <button class="fbtn" data-unit="3" onclick="setUnit('3',this)">Unit III</button>
+    <button class="fbtn" data-unit="4" onclick="setUnit('4',this)">Unit IV</button>
+    <button class="fbtn" data-unit="5" onclick="setUnit('5',this)">Unit V</button>
+  </div>
+  <button class="expand-all" onclick="toggleAll()">Expand All ↕</button>
+</div>
+
+<main>
+<div id="no-res" class="no-res">No questions found. Try a different search term.</div>
+<div id="units"></div>
+</main>
+
+<script>
+const QA = [
+  { unit:1, q:"Define a coordinate system. Name the three coordinate systems used in EM fields.", a:"A coordinate system is a method to uniquely specify the position of a point in space using a set of numbers (coordinates).<br>The three systems used in EM fields are:<br>1. <strong>Rectangular (Cartesian)</strong> – uses (x, y, z)<br>2. <strong>Cylindrical</strong> – uses (ρ, φ, z)<br>3. <strong>Spherical</strong> – uses (r, θ, φ)" },
+  { unit:1, q:"Write the differential length element (dl) in cylindrical and spherical coordinates.", a:"<span class='formula'>Cylindrical: dl = dρ â_ρ + ρ dφ â_φ + dz â_z</span><span class='formula'>Spherical: dl = dr â_r + r dθ â_θ + r sinθ dφ â_φ</span>" },
+  { unit:1, q:"Define differential volume element in all three coordinate systems.", a:"<span class='formula'>Rectangular: dv = dx dy dz</span><span class='formula'>Cylindrical: dv = ρ dρ dφ dz</span><span class='formula'>Spherical: dv = r² sinθ dr dθ dφ</span>" },
+  { unit:1, q:"What is the gradient of a scalar field? Write the expression in rectangular coordinates.", a:"The gradient of a scalar field V gives a vector pointing in the direction of maximum rate of increase of V.<br><span class='formula'>∇V = (∂V/∂x)â_x + (∂V/∂y)â_y + (∂V/∂z)â_z</span>Unit: V/m (if V is in volts)." },
+  { unit:1, q:"Define divergence of a vector field and state its physical significance.", a:"Divergence measures the net outward flux of a vector field per unit volume at a point.<br><span class='formula'>∇·A = ∂Ax/∂x + ∂Ay/∂y + ∂Az/∂z</span>Physical significance: positive divergence → source; negative divergence → sink; zero → no net flux (solenoidal field)." },
+  { unit:1, q:"Define curl of a vector field. What does non-zero curl indicate?", a:"Curl measures the circulation (rotation) of a vector field per unit area.<br><span class='formula'>∇×A = |â_x  â_y  â_z; ∂/∂x  ∂/∂y  ∂/∂z; Ax  Ay  Az|</span>Non-zero curl indicates the field has rotational nature (e.g., magnetic field around a current)." },
+  { unit:1, q:"State the Divergence theorem.", a:"The total outward flux of a vector field A through a closed surface S equals the volume integral of the divergence of A over the enclosed volume V.<br><span class='formula'>∮_S A · dS = ∫_V (∇·A) dv</span>" },
+  { unit:1, q:"State Stokes' theorem.", a:"The circulation of a vector field A around a closed path L equals the surface integral of the curl of A over the surface S bounded by L.<br><span class='formula'>∮_L A · dl = ∫_S (∇×A) · dS</span>" },
+  { unit:1, q:"What is a generalized curvilinear coordinate system? Define its metric coefficients.", a:"A generalized curvilinear system uses three mutually orthogonal coordinates (u₁, u₂, u₃) that may be curved. The metric coefficients (scale factors) h₁, h₂, h₃ relate coordinate differentials to actual lengths:<br><span class='formula'>dl₁ = h₁ du₁, dl₂ = h₂ du₂, dl₃ = h₃ du₃</span>For cylindrical: h₁=1, h₂=ρ, h₃=1. For spherical: h₁=1, h₂=r, h₃=r sinθ." },
+  { unit:1, q:"Convert the point P(1, 2, 3) from rectangular to cylindrical coordinates.", a:"<span class='formula'>ρ = √(x²+y²) = √(1+4) = √5 ≈ 2.236</span><span class='formula'>φ = tan⁻¹(y/x) = tan⁻¹(2/1) ≈ 63.43°</span><span class='formula'>z = 3</span>So P in cylindrical = (2.236, 63.43°, 3)." },
+  { unit:1, q:"What is a solenoidal vector field? Give an example.", a:"A vector field A is solenoidal if its divergence is zero everywhere:<br><span class='formula'>∇·A = 0</span>This means no net sources or sinks. Example: Magnetic flux density B (since ∇·B = 0 always)." },
+  { unit:1, q:"What is an irrotational (conservative) vector field?", a:"A vector field A is irrotational if its curl is zero everywhere:<br><span class='formula'>∇×A = 0</span>Such a field can be expressed as the gradient of a scalar potential: A = −∇V. Example: Electrostatic field E." },
+  { unit:1, q:"Write the Laplacian of a scalar V in rectangular coordinates.", a:"The Laplacian ∇²V is the divergence of the gradient:<br><span class='formula'>∇²V = ∂²V/∂x² + ∂²V/∂y² + ∂²V/∂z²</span>It appears in both Poisson's and Laplace's equations." },
+  { unit:1, q:"Define unit vectors in cylindrical coordinates and their directions.", a:"<code>â_ρ</code> – radially outward (away from z-axis)<br><code>â_φ</code> – in the direction of increasing azimuthal angle<br><code>â_z</code> – along the z-axis (same as rectangular â_z)<br>They are mutually orthogonal and their orientation changes with φ." },
+  { unit:1, q:"What is the physical meaning of the del (∇) operator?", a:"The del operator ∇ is a vector differential operator:<br><span class='formula'>∇ = â_x ∂/∂x + â_y ∂/∂y + â_z ∂/∂z</span>It produces gradient when applied to a scalar, divergence (∇·) when dot-producted with a vector, and curl (∇×) when cross-producted with a vector." },
+
+  { unit:2, q:"State Coulomb's Law. Write the expression for force between two point charges.", a:"The force between two point charges Q₁ and Q₂ separated by distance r is directly proportional to the product of charges and inversely proportional to r².<br><span class='formula'>F = (Q₁Q₂)/(4πε₀r²) â_r  [N]</span>where ε₀ = 8.854×10⁻¹² F/m." },
+  { unit:2, q:"Define electric field intensity E. What are its units?", a:"Electric field intensity E at a point is the force per unit positive test charge placed at that point.<br><span class='formula'>E = F/Q = Q/(4πε₀r²) â_r  [V/m or N/C]</span>" },
+  { unit:2, q:"Write the expression for electric field due to an infinite line charge.", a:"For a line charge with charge density ρ_L (C/m) at a perpendicular distance ρ:<br><span class='formula'>E = ρ_L/(2πε₀ρ) â_ρ  [V/m]</span>The field points radially away from the line." },
+  { unit:2, q:"Define surface charge density (ρ_S) and volume charge density (ρ_v). Give their units.", a:"<strong>Surface charge density ρ_S</strong>: charge per unit area on a surface. Unit: C/m²<br><strong>Volume charge density ρ_v</strong>: charge per unit volume within a region. Unit: C/m³<br><span class='formula'>Q = ∫∫ ρ_S dS = ∫∫∫ ρ_v dv</span>" },
+  { unit:2, q:"State Gauss's Law. Write its integral and differential forms.", a:"The total electric flux through any closed surface equals the total charge enclosed divided by ε₀.<br><span class='formula'>Integral: ∮ D·dS = Q_enc</span><span class='formula'>Differential: ∇·D = ρ_v</span>" },
+  { unit:2, q:"Define electric flux density D and relate it to E.", a:"Electric flux density D (displacement vector) is a measure of electric flux per unit area, independent of the medium.<br><span class='formula'>D = εE = ε₀εᵣE  [C/m²]</span>where εᵣ is the relative permittivity of the medium." },
+  { unit:2, q:"Define electric potential V and potential difference.", a:"<strong>Electric potential V</strong> at a point is the work done per unit charge in bringing a positive test charge from infinity to that point.<br><span class='formula'>V = W/Q = Q/(4πε₀r)  [Volt]</span><strong>Potential difference</strong> V_AB = V_A − V_B = work done per unit charge moving from B to A." },
+  { unit:2, q:"What is potential gradient? How is it related to electric field?", a:"Potential gradient is the rate of change of potential with distance. The electric field is the negative gradient of potential:<br><span class='formula'>E = −∇V</span>This means E points in the direction of maximum decrease of potential. Unit of potential gradient: V/m." },
+  { unit:2, q:"Write the expression for energy stored in an electrostatic field.", a:"The energy stored in an electrostatic field in a volume V is:<br><span class='formula'>W_E = ½ ∫∫∫ D·E dv = ½ ∫∫∫ ε|E|² dv  [Joules]</span>For a capacitor: W_E = ½CV² = Q²/2C." },
+  { unit:2, q:"What is electrostatic energy density?", a:"Energy density w_E is the energy stored per unit volume in the electric field:<br><span class='formula'>w_E = ½ D·E = ½ εE²  [J/m³]</span>Total energy: W_E = ∫ w_E dv." },
+  { unit:2, q:"State the superposition principle for electric fields.", a:"The total electric field at a point due to multiple charges equals the vector sum of the individual electric fields produced by each charge:<br><span class='formula'>E_total = E₁ + E₂ + E₃ + ...</span>This principle applies to both fields and potentials." },
+  { unit:2, q:"What is electric dipole? Define dipole moment.", a:"An electric dipole consists of two equal and opposite charges (+Q and −Q) separated by a small distance d.<br><strong>Dipole moment:</strong><br><span class='formula'>p = Qd â  [C·m]</span>where â points from −Q to +Q." },
+  { unit:2, q:"Define electric flux (Ψ) and write its expression.", a:"Electric flux Ψ is the total number of electric field lines passing through a surface.<br><span class='formula'>Ψ = ∫∫ D · dS  [Coulombs]</span>For a point charge Q: Ψ = Q (total flux = total charge enclosed)." },
+  { unit:2, q:"What is the work done in moving a charge in an electric field?", a:"Work done W in moving a charge Q from point A to point B in an electric field:<br><span class='formula'>W = −Q ∫_A^B E · dl = Q(V_A − V_B)  [Joules]</span>Work done is path-independent in a static electric field (conservative field)." },
+  { unit:2, q:"What are equipotential surfaces? State their properties.", a:"Equipotential surfaces are surfaces on which the electric potential is constant at every point. Properties:<br>1. No work is done moving a charge along an equipotential surface.<br>2. Electric field E is always perpendicular (normal) to equipotential surfaces.<br>3. They never intersect each other." },
+
+  { unit:3, q:"State the boundary conditions for E at a dielectric interface.", a:"At the boundary between two dielectrics:<br><strong>Tangential component:</strong> <code>E_t1 = E_t2</code> (continuous)<br><strong>Normal component:</strong> <code>D_n1 = D_n2</code> i.e. <code>ε₁E_n1 = ε₂E_n2</code> (continuous if no surface charge)<br><span class='formula'>If ρ_S ≠ 0: D_n1 − D_n2 = ρ_S</span>" },
+  { unit:3, q:"Write Poisson's equation and state when it reduces to Laplace's equation.", a:"Poisson's equation relates potential to charge density:<br><span class='formula'>∇²V = −ρ_v/ε</span>When ρ_v = 0 (charge-free region), it reduces to Laplace's equation:<br><span class='formula'>∇²V = 0</span>" },
+  { unit:3, q:"Define capacitance. Write the formula for a parallel plate capacitor.", a:"Capacitance is the ratio of charge stored to the potential difference between conductors.<br><span class='formula'>C = Q/V  [Farads]</span>For a parallel plate capacitor:<br><span class='formula'>C = εA/d = ε₀εᵣA/d</span>where A = area of plates, d = separation between plates." },
+  { unit:3, q:"What is a conductor? List properties of an ideal conductor in electrostatics.", a:"A conductor is a material with free electrons that can move freely under an electric field. Properties of ideal conductor:<br>1. E = 0 inside the conductor.<br>2. ρ_v = 0 inside (no volume charge).<br>3. Any charge resides only on the surface.<br>4. Surface is an equipotential surface." },
+  { unit:3, q:"Define current density J. Relate it to current I.", a:"Current density J is the current flowing per unit cross-sectional area normal to the direction of flow.<br><span class='formula'>J = I/A  [A/m²]</span><span class='formula'>I = ∫∫ J · dS</span>In a conductor: <code>J = σE</code> (Ohm's law in point form)." },
+  { unit:3, q:"Distinguish between conduction current and convection current.", a:"<strong>Conduction current</strong>: Flow of free electrons in a conductor under an applied electric field. Requires a conductor; follows Ohm's law (J = σE).<br><strong>Convection current</strong>: Flow of charged particles (e.g., electrons in vacuum tube, ions in electrolyte) in a medium that is not a conductor. Does not require a conductor; J = ρ_v v." },
+  { unit:3, q:"State the equation of continuity. Give its physical meaning.", a:"The equation of continuity expresses conservation of charge:<br><span class='formula'>∇·J = −∂ρ_v/∂t</span>Physical meaning: The net current flowing out of a closed surface equals the rate of decrease of charge inside. Charge is neither created nor destroyed." },
+  { unit:3, q:"What is a dielectric material? How does it differ from a conductor?", a:"A dielectric is an insulating material in which bound charges (dipoles) exist. When an electric field is applied, the dipoles align, creating polarization.<br>Difference: In a conductor, free electrons move freely (σ is high). In a dielectric, no free movement — only bound charge displacement occurs (σ ≈ 0)." },
+  { unit:3, q:"Define relaxation time. What is its significance?", a:"Relaxation time τ is the time required for a charge placed inside a conductor to move to the surface and reach equilibrium.<br><span class='formula'>τ = ε/σ  [seconds]</span>For a good conductor (large σ), τ is very small, meaning charges reach the surface almost instantly." },
+  { unit:3, q:"What is the uniqueness theorem in electrostatics?", a:"The uniqueness theorem states that the solution to Poisson's or Laplace's equation in a given region is unique if the boundary conditions (potential values on the boundaries) are specified. This guarantees that boundary value problems have one and only one solution." },
+  { unit:3, q:"Define polarization vector P in a dielectric.", a:"Polarization P is the electric dipole moment per unit volume of the dielectric material.<br><span class='formula'>P = ε₀χ_e E  [C/m²]</span>where χ_e is the electric susceptibility. Relation to D: <code>D = ε₀E + P = ε₀εᵣE</code>" },
+  { unit:3, q:"Write the expression for capacitance of a coaxial cable (cylindrical capacitor).", a:"For a coaxial cable with inner radius a, outer radius b, length L, and permittivity ε:<br><span class='formula'>C = 2πεL / ln(b/a)  [F]</span>This is derived by solving Laplace's equation in cylindrical coordinates." },
+  { unit:3, q:"What is resistance? Write the expression relating resistance to conductivity.", a:"Resistance is the opposition to current flow. In terms of material properties:<br><span class='formula'>R = L/(σA)  [Ohms]</span>where σ = conductivity (S/m), L = length, A = cross-sectional area. Note: σ = 1/ρ (resistivity)." },
+  { unit:3, q:"State the condition for a field to be laplacian.", a:"A scalar field V satisfies Laplace's equation if:<br><span class='formula'>∇²V = 0</span>This occurs in a source-free (charge-free) region. Solutions to this equation are called harmonic functions. Both V and E satisfy this in free space." },
+  { unit:3, q:"What is the boundary condition for J (current density) at an interface?", a:"The normal component of current density J must be continuous at the boundary between two media:<br><span class='formula'>J_n1 = J_n2  →  σ₁E_n1 = σ₂E_n2</span>The tangential components satisfy: E_t1 = E_t2, so J_t1/σ₁ = J_t2/σ₂." },
+
+  { unit:4, q:"State Biot-Savart's Law.", a:"The magnetic field dH produced by a differential current element I dl at a point P is:<br><span class='formula'>dH = (I dl × â_R) / (4πR²)  [A/m]</span>where R is the distance from the element to point P, and â_R is the unit vector from the element to P." },
+  { unit:4, q:"Define magnetic field intensity H and relate it to magnetic flux density B.", a:"Magnetic field intensity H is a measure of the magnetic effect due to free currents, independent of the medium.<br><span class='formula'>B = μH = μ₀μᵣH  [Tesla]</span>where μ₀ = 4π×10⁻⁷ H/m (permeability of free space) and μᵣ = relative permeability." },
+  { unit:4, q:"Write the expression for B due to an infinite straight current-carrying conductor.", a:"At a perpendicular distance ρ from an infinite wire carrying current I:<br><span class='formula'>H = I/(2πρ) â_φ  [A/m]</span><span class='formula'>B = μ₀I/(2πρ) â_φ  [T]</span>Field forms concentric circles around the wire." },
+  { unit:4, q:"State Ampere's Circuital Law in integral and differential forms.", a:"The line integral of H around a closed path equals the total current enclosed.<br><span class='formula'>Integral: ∮ H · dl = I_enc</span><span class='formula'>Differential: ∇×H = J</span>where J is the current density." },
+  { unit:4, q:"Define magnetic flux Φ and magnetic flux density B.", a:"<strong>Magnetic flux density B</strong>: Force per unit current per unit length on a wire, or flux per unit area. Unit: Tesla (T = Wb/m²).<br><strong>Magnetic flux Φ</strong>: Total flux through a surface S:<br><span class='formula'>Φ = ∫∫ B · dS  [Webers]</span>" },
+  { unit:4, q:"What is scalar magnetic potential? When can it be defined?", a:"Scalar magnetic potential V_m is defined such that H = −∇V_m, analogous to E = −∇V.<br>It can only be defined in current-free regions (where J = 0), because ∇×H = J = 0 is required for H to be expressible as a gradient." },
+  { unit:4, q:"Define vector magnetic potential A and its relation to B.", a:"The vector magnetic potential A is defined such that:<br><span class='formula'>B = ∇×A  [T]</span>This automatically satisfies ∇·B = 0. It is useful in solving magnetostatic problems. In free space: <code>∇²A = −μ₀J</code>" },
+  { unit:4, q:"Write the expression for force between two parallel current-carrying conductors.", a:"Force per unit length between two parallel conductors carrying currents I₁ and I₂ separated by distance d:<br><span class='formula'>F/L = μ₀I₁I₂/(2πd)  [N/m]</span>Parallel currents attract; anti-parallel currents repel." },
+  { unit:4, q:"Define torque on a current loop in a magnetic field.", a:"Torque T on a current loop with magnetic moment m = IAâ_n placed in field B:<br><span class='formula'>T = m × B = IA(â_n × B)  [N·m]</span>Torque tends to align the magnetic moment with the field direction." },
+  { unit:4, q:"State the boundary conditions for B and H at a magnetic interface.", a:"<strong>Normal component of B:</strong> <code>B_n1 = B_n2</code> (always continuous; ∇·B = 0)<br><strong>Tangential component of H:</strong> <code>H_t1 − H_t2 = K</code> where K is surface current density (A/m). If K = 0: <code>H_t1 = H_t2</code>" },
+  { unit:4, q:"What is magnetic susceptibility χ_m? How does it classify magnetic materials?", a:"Magnetic susceptibility χ_m relates magnetization M to H: M = χ_m H.<br><span class='formula'>μᵣ = 1 + χ_m</span>• χ_m < 0: Diamagnetic (e.g., copper, bismuth)<br>• 0 < χ_m << 1: Paramagnetic (e.g., aluminium)<br>• χ_m >> 1: Ferromagnetic (e.g., iron, nickel)" },
+  { unit:4, q:"Write the expression for magnetic field H at the center of a circular current loop.", a:"For a circular loop of radius a carrying current I, the field at the center:<br><span class='formula'>H = I/(2a) â_z  [A/m]</span>The field is directed along the axis of the loop perpendicular to its plane." },
+  { unit:4, q:"Define magnetization M and write the relation between B, H, and M.", a:"Magnetization M is the magnetic dipole moment per unit volume of a material. The relationship:<br><span class='formula'>B = μ₀(H + M) = μ₀(1 + χ_m)H = μ₀μᵣH</span>In free space M = 0, so B = μ₀H." },
+  { unit:4, q:"What is Lorentz force equation?", a:"The total force on a charge Q moving with velocity u in electric field E and magnetic field B is:<br><span class='formula'>F = Q(E + u×B)  [N]</span>The electric part QE acts in the field direction; the magnetic part Q(u×B) is always perpendicular to motion." },
+  { unit:4, q:"Define self-inductance L of a coil.", a:"Self-inductance L is the ratio of total magnetic flux linkage λ to the current I producing it:<br><span class='formula'>L = λ/I = NΦ/I  [Henry]</span>It is a measure of a coil's ability to oppose changes in current. Energy stored: W_m = ½LI²." },
+
+  { unit:5, q:"State Faraday's law of electromagnetic induction.", a:"The EMF induced in a closed loop equals the negative rate of change of magnetic flux through the loop.<br><span class='formula'>emf = −dΦ/dt = −d/dt ∫∫ B·dS</span><span class='formula'>Differential form: ∇×E = −∂B/∂t</span>The negative sign is Lenz's law (induced EMF opposes the change)." },
+  { unit:5, q:"Define displacement current. Write its expression.", a:"Displacement current accounts for the time-varying electric field contributing to the magnetic field, analogous to conduction current.<br><span class='formula'>J_d = ∂D/∂t  [A/m²]</span><span class='formula'>I_d = ∫∫ (∂D/∂t)·dS  [A]</span>Introduced by Maxwell to complete Ampere's law." },
+  { unit:5, q:"Write Maxwell's equations in differential form for time-varying fields.", a:"<span class='formula'>∇·D = ρ_v  (Gauss's law - electric)</span><span class='formula'>∇·B = 0  (Gauss's law - magnetic)</span><span class='formula'>∇×E = −∂B/∂t  (Faraday's law)</span><span class='formula'>∇×H = J + ∂D/∂t  (Ampere's law with displacement current)</span>" },
+  { unit:5, q:"Write Maxwell's equations in integral form for static fields.", a:"<span class='formula'>∮ D·dS = Q_enc  (Gauss's law)</span><span class='formula'>∮ B·dS = 0</span><span class='formula'>∮ E·dl = 0  (static, conservative)</span><span class='formula'>∮ H·dl = I_enc  (Ampere's law)</span>" },
+  { unit:5, q:"State Poynting's theorem. Define Poynting vector.", a:"Poynting's theorem: The power flowing out of a volume equals the decrease in stored EM energy plus the power dissipated.<br><span class='formula'>∮ (E×H)·dS = −d/dt ∫(½εE² + ½μH²)dv − ∫σE²dv</span><strong>Poynting vector:</strong> <code>P = E×H  [W/m²]</code> — represents power density of EM wave." },
+  { unit:5, q:"Write the wave equation for E in free space.", a:"In free space (ρ_v = 0, J = 0), the wave equation for E is:<br><span class='formula'>∇²E = μ₀ε₀ ∂²E/∂t² = (1/c²) ∂²E/∂t²</span>where c = 1/√(μ₀ε₀) = 3×10⁸ m/s is the speed of light." },
+  { unit:5, q:"Define phase velocity, wavelength, and wave impedance.", a:"<strong>Phase velocity:</strong> speed at which the phase of a wave travels. <code>v_p = ω/β  [m/s]</code><br><strong>Wavelength:</strong> distance over which the wave repeats. <code>λ = 2π/β = v_p/f  [m]</code><br><strong>Wave impedance (intrinsic impedance):</strong> ratio of E to H. <code>η = E/H = √(μ/ε)  [Ω]</code>" },
+  { unit:5, q:"Define skin depth. Write its expression for a good conductor.", a:"Skin depth δ is the depth into a conductor at which the wave amplitude falls to 1/e (≈ 37%) of its surface value.<br><span class='formula'>δ = 1/α = √(2/ωμσ) = √(2ρ/ωμ)  [m]</span>At high frequencies, currents concentrate near the surface (skin effect). Example: for copper at 1 GHz, δ ≈ 2 μm." },
+  { unit:5, q:"Compare wave propagation in a conductor vs. a perfect dielectric.", a:"<strong>Perfect dielectric (σ = 0):</strong> No attenuation (α = 0); wave propagates without loss; E and H are in phase.<br><strong>Good conductor (σ >> ωε):</strong> Heavy attenuation (α = β = 1/δ); wave decays exponentially; E and H are 45° out of phase; phase velocity is very low." },
+  { unit:5, q:"Define intrinsic impedance of free space. What is its value?", a:"Intrinsic impedance η₀ of free space is the ratio of electric field to magnetic field amplitude in a plane wave in vacuum:<br><span class='formula'>η₀ = √(μ₀/ε₀) = 120π ≈ 377 Ω</span>It represents the impedance that free space presents to EM wave propagation." },
+  { unit:5, q:"What are uniform plane waves? State their properties.", a:"A uniform plane wave has E and H fields that are uniform over planes perpendicular to the direction of propagation.<br>Properties:<br>1. E, H, and direction of propagation are mutually perpendicular.<br>2. E and H are in phase (in lossless media).<br>3. |E|/|H| = η (intrinsic impedance).<br>4. No field component in direction of propagation (TEM wave)." },
+  { unit:5, q:"Define propagation constant γ and write its components.", a:"Propagation constant γ describes how a wave changes as it travels through a medium:<br><span class='formula'>γ = α + jβ  [m⁻¹]</span><strong>α</strong> = attenuation constant [Np/m] — describes amplitude decay.<br><strong>β</strong> = phase constant [rad/m] — describes phase change per unit length.<br><span class='formula'>γ = √(jωμ(σ + jωε))</span>" },
+  { unit:5, q:"What is reflection coefficient? Write its expression at normal incidence.", a:"Reflection coefficient Γ is the ratio of reflected electric field amplitude to incident amplitude at a boundary:<br><span class='formula'>Γ = (η₂ − η₁)/(η₂ + η₁)</span>where η₁, η₂ are intrinsic impedances of medium 1 and 2. Transmission coefficient: τ = 1 + Γ = 2η₂/(η₂+η₁)." },
+  { unit:5, q:"Differentiate between E and H field orientations in a TEM wave.", a:"In a Transverse Electromagnetic (TEM) wave:<br>1. <strong>E</strong> (electric field) is transverse to the direction of propagation.<br>2. <strong>H</strong> (magnetic field) is transverse to the direction of propagation.<br>3. E and H are also perpendicular to each other.<br>4. No components of E or H in the direction of propagation." },
+  { unit:5, q:"What is the condition for a good conductor and a good dielectric?", a:"These conditions depend on the loss tangent σ/ωε:<br><strong>Good conductor:</strong> <code>σ/ωε >> 1</code> (conduction current >> displacement current). Example: metals.<br><strong>Good dielectric:</strong> <code>σ/ωε << 1</code> (displacement current >> conduction current). Example: glass, mica." },
+];
+
+let currentUnit = "all";
+let allExpanded = false;
+
+function setUnit(u, btn) {
+  currentUnit = u;
+  document.querySelectorAll(".fbtn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  applyFilters();
+}
+
+function applyFilters() {
+  const term = document.getElementById("search").value.trim().toLowerCase();
+  renderUnits(term);
+}
+
+function hl(text, term) {
+  if (!term) return text;
+  return text.replace(new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, "gi"), "<mark>$1</mark>");
+}
+
+function renderUnits(term = "") {
+  const container = document.getElementById("units");
+  const noRes = document.getElementById("no-res");
+  container.innerHTML = "";
+  const unitNums = [1,2,3,4,5];
+  const unitTitles = ["Coordinate Systems & Vector Calculus","Electric Field, Potential & Energy","Electrostatic BVPs & Conductors","Magnetostatics","Time Varying Fields & Wave Propagation"];
+  const unitColors = ["u1","u2","u3","u4","u5"];
+
+  let shown = 0;
+  unitNums.forEach(u => {
+    if (currentUnit !== "all" && parseInt(currentUnit) !== u) return;
+    let qs = QA.filter(q => q.unit === u);
+    if (term) qs = qs.filter(q => q.q.toLowerCase().includes(term) || q.a.replace(/<[^>]+>/g,"").toLowerCase().includes(term));
+    if (!qs.length) return;
+    shown += qs.length;
+
+    const block = document.createElement("div");
+    block.className = "unit-block";
+    block.dataset.unit = u;
+
+    const chevId = "chev-" + u;
+    const listId = "list-" + u;
+
+    block.innerHTML = `
+      <div class="unit-hdr" onclick="toggleUnit('${listId}','${chevId}')">
+        <div class="unit-label">
+          <span class="unit-tag ${unitColors[u-1]}">Unit ${u}</span>
+          <span class="unit-name">${unitTitles[u-1]}</span>
+        </div>
+        <div class="unit-meta">
+          <span class="q-count">${qs.length} questions</span>
+          <span class="chev open" id="${chevId}">▾</span>
+        </div>
+      </div>
+      <div class="q-list open" id="${listId}"></div>`;
+
+    container.appendChild(block);
+    const list = document.getElementById(listId);
+
+    qs.forEach((item, i) => {
+      const qid = "ans-" + u + "-" + i;
+      const div = document.createElement("div");
+      div.className = "q-item";
+      div.innerHTML = `
+        <div class="q-head" onclick="toggleAns('${qid}', this)">
+          <span class="q-num">Q${i+1}.</span>
+          <span class="q-text">${hl(item.q, term)}</span>
+          <span class="ans-toggle">+ Answer</span>
+        </div>
+        <div class="answer" id="${qid}">
+          <div class="ans-label">ANSWER</div>
+          <div class="ans-text">${hl(item.a, term)}</div>
+        </div>`;
+      list.appendChild(div);
+    });
+  });
+
+  noRes.style.display = shown === 0 ? "block" : "none";
+}
+
+function toggleUnit(listId, chevId) {
+  const list = document.getElementById(listId);
+  const chev = document.getElementById(chevId);
+  list.classList.toggle("open");
+  chev.classList.toggle("open");
+}
+
+function toggleAns(id, head) {
+  const ans = document.getElementById(id);
+  ans.classList.toggle("open");
+  const btn = head.querySelector(".ans-toggle");
+  btn.textContent = ans.classList.contains("open") ? "− Close" : "+ Answer";
+}
+
+function toggleAll() {
+  allExpanded = !allExpanded;
+  document.querySelectorAll(".answer").forEach(a => {
+    if (allExpanded) a.classList.add("open"); else a.classList.remove("open");
+  });
+  document.querySelectorAll(".ans-toggle").forEach(b => {
+    b.textContent = allExpanded ? "− Close" : "+ Answer";
+  });
+  document.querySelectorAll(".q-list").forEach(l => l.classList.add("open"));
+  document.querySelector(".expand-all").textContent = allExpanded ? "Collapse All ↕" : "Expand All ↕";
+}
+
+renderUnits();
+</script>
+</body>
+</html>
